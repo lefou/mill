@@ -61,11 +61,9 @@ trait JavaModuleApi extends ModuleApi with GenIdeaModuleApi with ModuleAdapterAp
 //      case NonFatal(_) => false
 //    }
 
-  def adaptTo[T: ClassTag]: Option[T] = {
+  override def adaptTo[T: ClassTag]: Option[T] = super.adaptTo[T].orElse {
     val rt = classTag[T].runtimeClass
-    // In case we already implement the interface in question, use it directly
-    if (this.getClass() == rt) Some(this.asInstanceOf[T])
-    else if (rt == classOf[BspJavaModuleApi])
+    if (rt == classOf[BspJavaModuleApi])
       Some(bspJavaModule().asInstanceOf[T]: @nowarn("cat=deprecation"))
     else if (rt == classOf[GenIdeaInternalApi])
       Some(genIdeaInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))

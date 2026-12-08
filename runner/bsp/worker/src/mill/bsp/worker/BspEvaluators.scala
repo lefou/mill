@@ -2,14 +2,7 @@ package mill.bsp.worker
 
 import ch.epfl.scala.bsp4j.BuildTargetIdentifier
 import mill.api.daemon.internal.bsp.BspModuleApi
-import mill.api.daemon.internal.{
-  BaseModuleApi,
-  EvaluatorApi,
-  JavaModuleApi,
-  MillBuildRootModuleApi,
-  ModuleApi,
-  TaskApi
-}
+import mill.api.daemon.internal.{BaseModuleApi, EvaluatorApi, JavaModuleApi, MillBuildRootModuleApi, ModuleAdapterApi, ModuleApi, TaskApi}
 import mill.api.daemon.internal.bsp.BspJavaModuleApi
 
 /**
@@ -53,7 +46,10 @@ class BspEvaluators(
     evaluators
       .flatMap { ev =>
         val tasks = Utils.transitiveModules(ev.rootModule)
-          .collect { case m: JavaModuleApi => taskSelector(m.adaptTo[BspJavaModuleApi].get) }
+          .collect {
+            case m: ModuleAdapterApi if m.adaptTo[BspJavaModuleApi].isDefined =>
+              taskSelector(m.adaptTo[BspJavaModuleApi].get)
+          }
 
         Utils.findInputTasks(tasks) match {
           case Nil => Seq.empty
