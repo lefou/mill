@@ -61,16 +61,16 @@ trait JavaModuleApi extends ModuleApi with GenIdeaModuleApi with ModuleAdapterAp
 //      case NonFatal(_) => false
 //    }
 
-  override def adaptTo[T: ClassTag]: Option[T] = super.adaptTo[T].orElse {
-    val rt = classTag[T].runtimeClass
-    if (rt == classOf[BspJavaModuleApi])
-      Some(bspJavaModule().asInstanceOf[T]: @nowarn("cat=deprecation"))
-    else if (rt == classOf[GenIdeaInternalApi])
-      Some(genIdeaInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))
-    else if (rt == classOf[GenEclipseInternalApi])
-      Some(genEclipseInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))
-    else None
-  }
+//  override def adaptTo[T: ClassTag]: Option[T] = super.adaptTo[T].orElse {
+//    val rt = classTag[T].runtimeClass
+////    if (rt == classOf[BspJavaModuleApi])
+////      Some(bspJavaModule().asInstanceOf[T]: @nowarn("cat=deprecation"))
+////    else if (rt == classOf[GenIdeaInternalApi])
+////      Some(genIdeaInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))
+////    else if (rt == classOf[GenEclipseInternalApi])
+////      Some(genEclipseInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))
+//    else None
+//  }
 }
 
 object JavaModuleApi

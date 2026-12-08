@@ -44,6 +44,7 @@ import mill.javalib.publish.Artifact
 import mill.util.{JarManifest, JdkCommandsModule, Jvm}
 
 import java.io.File
+import scala.reflect.{ClassTag, classTag}
 import scala.util.chaining.scalaUtilChainingOps
 
 /**
@@ -70,7 +71,8 @@ trait JavaModule
   private[mill] lazy val bspExt: ModuleRef[mill.javalib.bsp.BspJavaModule] = {
     ModuleRef(new BspJavaModule.Wrap(this) {}.internalBspJavaModule)
   }
-  override private[mill] def bspJavaModule: () => BspJavaModuleApi = () => bspExt()
+  override private[mill] def bspJavaModule: () => BspJavaModuleApi =
+    () => bspExt()
 
   private[mill] lazy val genEclipseInternalExt: ModuleRef[mill.javalib.eclipse.GenEclipseModule] = {
     ModuleRef(new mill.javalib.eclipse.GenEclipseModule.Wrap(this) {}.internalGenEclipse)
@@ -85,6 +87,14 @@ trait JavaModule
 
   private[mill] override def genIdeaInternal: () => GenIdeaInternalApi =
     () => genIdeaInternalExt()
+
+  override def adaptTo[T: ClassTag]: Option[T] = {
+    val rt = classTag[T].runtimeClass
+    if (rt == classOf[BspJavaModuleApi]) Some(bspExt().asInstanceOf[T])
+    else if (rt == classOf[GenIdeaInternalApi]) Some(genIdeaInternalExt().asInstanceOf[T])
+    else if (rt == classOf[GenEclipseInternalApi]) Some(genEclipseInternalExt().asInstanceOf[T])
+    else super.adaptTo[T]
+  }
 
   override def jvmWorker: ModuleRef[JvmWorkerModule] = super.jvmWorker
 
