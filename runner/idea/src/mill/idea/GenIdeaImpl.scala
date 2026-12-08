@@ -7,19 +7,8 @@ import java.net.URL
 import coursier.core.compatibility.xmlParseDom
 import coursier.maven.Pom
 import mill.api.*
-import mill.api.daemon.internal.{
-  EvaluatorApi,
-  IdeUtils,
-  JavaModuleApi,
-  MillBuildRootModuleApi,
-  ModuleApi,
-  ScalaJSModuleApi,
-  ScalaModuleApi,
-  ScalaNativeModuleApi,
-  TaskApi,
-  TestModuleApi
-}
-import mill.api.daemon.internal.idea.{Element, IdeaConfigFile, JavaFacet, ResolvedModule}
+import mill.api.daemon.internal.{EvaluatorApi, IdeUtils, JavaModuleApi, MillBuildRootModuleApi, ModuleApi, ScalaJSModuleApi, ScalaModuleApi, ScalaNativeModuleApi, TaskApi, TestModuleApi}
+import mill.api.daemon.internal.idea.{Element, GenIdeaInternalApi, IdeaConfigFile, JavaFacet, ResolvedModule}
 import mill.util.BuildInfo
 import org.eclipse.jgit.ignore.{FastIgnoreRule, IgnoreNode}
 import os.SubPath
@@ -162,7 +151,7 @@ class GenIdeaImpl(
         (
           ev,
           ms.map { m =>
-            m.module.genIdeaInternal().genIdeaResolvedModule(ideaConfigVersion, m.segments)
+            m.module.adaptTo[GenIdeaInternalApi].get.genIdeaResolvedModule(ideaConfigVersion, m.segments)
           }
         )
       }

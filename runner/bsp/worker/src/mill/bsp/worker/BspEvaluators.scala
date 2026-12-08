@@ -53,7 +53,7 @@ class BspEvaluators(
     evaluators
       .flatMap { ev =>
         val tasks = Utils.transitiveModules(ev.rootModule)
-          .collect { case m: JavaModuleApi => taskSelector(m.bspJavaModule()) }
+          .collect { case m: JavaModuleApi => taskSelector(m.adaptTo[BspJavaModuleApi].get) }
 
         Utils.findInputTasks(tasks) match {
           case Nil => Seq.empty

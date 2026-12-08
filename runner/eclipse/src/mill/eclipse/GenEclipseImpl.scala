@@ -1,16 +1,7 @@
 package mill.eclipse
 
-import mill.api.daemon.internal.eclipse.ResolvedModule
-import mill.api.daemon.internal.{
-  EvaluatorApi,
-  JavaModuleApi,
-  KotlinModuleApi,
-  ModuleApi,
-  ScalaModuleApi,
-  TaskApi,
-  TestModuleApi,
-  IdeUtils
-}
+import mill.api.daemon.internal.eclipse.{GenEclipseInternalApi, ResolvedModule}
+import mill.api.daemon.internal.{EvaluatorApi, IdeUtils, JavaModuleApi, KotlinModuleApi, ModuleApi, ScalaModuleApi, TaskApi, TestModuleApi}
 
 import java.nio.file.{Files, Path, Paths}
 import scala.collection.mutable
@@ -115,7 +106,7 @@ class GenEclipseImpl(private val evaluators: Seq[EvaluatorApi]) {
 
     for ((path, dto) <- aggregatedJavaModules) {
       val evaluator = dto.evaluatorApi
-      val moduleTask = dto.module.genEclipseInternal().genEclipseModuleInformation()
+      val moduleTask = dto.module.adaptTo[GenEclipseInternalApi].get.genEclipseModuleInformation()
 
       val resolvedModule = evaluator.executeApi(Seq(moduleTask)).executionResults match {
         case r if r.transitiveFailingApi.nonEmpty =>
@@ -127,7 +118,7 @@ class GenEclipseImpl(private val evaluators: Seq[EvaluatorApi]) {
 
       val sourceSetModuleTasks = mutable.Set.empty[TaskApi[ResolvedModule]]
       dto.sourceSetModules.foreach(module =>
-        sourceSetModuleTasks += module.genEclipseInternal().genEclipseModuleInformation()
+        sourceSetModuleTasks += module.adaptTo[GenEclipseInternalApi].get.genEclipseModuleInformation()
       )
 
       val sourceSetResolvedModules = {

@@ -1,30 +1,13 @@
 package mill.bsp.worker
 
-import ch.epfl.scala.bsp4j.{
-  ScalaBuildServer,
-  ScalaMainClass,
-  ScalaMainClassesItem,
-  ScalaMainClassesParams,
-  ScalaMainClassesResult,
-  ScalaTestClassesItem,
-  ScalaTestClassesParams,
-  ScalaTestClassesResult,
-  ScalacOptionsItem,
-  ScalacOptionsParams,
-  ScalacOptionsResult
-}
+import ch.epfl.scala.bsp4j.{ScalaBuildServer, ScalaMainClass, ScalaMainClassesItem, ScalaMainClassesParams, ScalaMainClassesResult, ScalaTestClassesItem, ScalaTestClassesParams, ScalaTestClassesResult, ScalacOptionsItem, ScalacOptionsParams, ScalacOptionsResult}
+import mill.api.daemon.internal.bsp.BspJavaModuleApi
 import mill.api.daemon.internal.{JavaModuleApi, ScalaModuleApi, TestModuleApi}
 import mill.bsp.worker.Utils.sanitizeUri
 import mill.javalib.internal.WrappedSources
 
 import java.util.concurrent.CompletableFuture
-import scala.build.bsp.{
-  ScalaScriptBuildServer,
-  WrappedSourceItem,
-  WrappedSourcesItem,
-  WrappedSourcesParams,
-  WrappedSourcesResult
-}
+import scala.build.bsp.{ScalaScriptBuildServer, WrappedSourceItem, WrappedSourcesItem, WrappedSourcesParams, WrappedSourcesResult}
 import scala.jdk.CollectionConverters.*
 
 private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServer
@@ -36,7 +19,7 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
       targetIds = _ => p.getTargets.asScala.toSeq,
       tasks = {
         case m: ScalaModuleApi =>
-          m.bspJavaModule().bspBuildTargetScalacOptions(
+          m.adaptTo[BspJavaModuleApi].get.bspBuildTargetScalacOptions(
             sessionInfo.clientType.mergeResourcesIntoClasses,
             enableJvmCompileClasspathProvider = sessionInfo.enableJvmCompileClasspathProvider,
             clientWantsSemanticDb = sessionInfo.clientWantsSemanticDb
@@ -61,7 +44,7 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
       : CompletableFuture[ScalaMainClassesResult] =
     handlerTasks(
       targetIds = _ => p.getTargets.asScala.toSeq,
-      tasks = { case m: ScalaModuleApi => m.bspJavaModule().bspBuildTargetScalaMainClasses },
+      tasks = { case m: ScalaModuleApi => m.adaptTo[BspJavaModuleApi].get.bspBuildTargetScalaMainClasses },
       requestDescription = "Getting main classes of {}",
       originId = p.getOriginId
     ) { (ctx, _) =>
@@ -101,7 +84,7 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
       : CompletableFuture[WrappedSourcesResult] =
     handlerTasks(
       targetIds = _ => params.getTargets.asScala,
-      tasks = { case module: JavaModuleApi => module.bspJavaModule().bspBuildTargetWrappedSources },
+      tasks = { case module: JavaModuleApi => module.adaptTo[BspJavaModuleApi].get.bspBuildTargetWrappedSources },
       requestDescription =
         s"Getting wrapped sources of ${params.getTargets.asScala.map(_.getUri).mkString(", ")}",
       originId = ""
