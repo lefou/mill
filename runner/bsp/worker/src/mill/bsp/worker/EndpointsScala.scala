@@ -14,7 +14,7 @@ import ch.epfl.scala.bsp4j.{
   ScalacOptionsResult
 }
 import mill.api.daemon.internal.bsp.BspJavaModuleApi
-import mill.api.daemon.internal.{JavaModuleApi, ScalaModuleApi, TestModuleApi}
+import mill.api.daemon.internal.{ScalaModuleApi, TestModuleApi}
 import mill.bsp.worker.Utils.sanitizeUri
 import mill.javalib.internal.WrappedSources
 
