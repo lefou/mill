@@ -1,7 +1,16 @@
 package mill.eclipse
 
 import mill.api.daemon.internal.eclipse.{GenEclipseInternalApi, ResolvedModule}
-import mill.api.daemon.internal.{EvaluatorApi, IdeUtils, JavaModuleApi, KotlinModuleApi, ModuleApi, ScalaModuleApi, TaskApi, TestModuleApi}
+import mill.api.daemon.internal.{
+  EvaluatorApi,
+  IdeUtils,
+  JavaModuleApi,
+  KotlinModuleApi,
+  ModuleApi,
+  ScalaModuleApi,
+  TaskApi,
+  TestModuleApi
+}
 
 import java.nio.file.{Files, Path, Paths}
 import scala.collection.mutable
@@ -70,7 +79,10 @@ class GenEclipseImpl(private val evaluators: Seq[EvaluatorApi]) {
 
     val allJavaModules = transitiveModules(evaluator.rootModule)
       .filter(module => isOnlyJavaModuleApi(module))
-      .collect(module => module.asInstanceOf[JavaModuleApi])
+      .collect {
+        case module if module.adaptTo[JavaModuleApi].isDefined =>
+          module.adaptTo[JavaModuleApi].get
+      }
 
     for (javaModule <- allJavaModules) {
       val childModuleDir = javaModule.moduleDirJava
@@ -118,7 +130,9 @@ class GenEclipseImpl(private val evaluators: Seq[EvaluatorApi]) {
 
       val sourceSetModuleTasks = mutable.Set.empty[TaskApi[ResolvedModule]]
       dto.sourceSetModules.foreach(module =>
-        sourceSetModuleTasks += module.adaptTo[GenEclipseInternalApi].get.genEclipseModuleInformation()
+        sourceSetModuleTasks += module.adaptTo[
+          GenEclipseInternalApi
+        ].get.genEclipseModuleInformation()
       )
 
       val sourceSetResolvedModules = {
@@ -366,9 +380,9 @@ object GenEclipseImpl {
    *  the box - it is only supported via third-party plug-ins.
    */
   private def isOnlyJavaModuleApi(module: ModuleApi): Boolean =
-    module.isInstanceOf[JavaModuleApi] && !module.isInstanceOf[
-      ScalaModuleApi
-    ] && !module.isInstanceOf[KotlinModuleApi]
+    module.adaptTo[JavaModuleApi].isDefined &&
+      module.adaptTo[ScalaModuleApi].isEmpty &&
+      module.adaptTo[KotlinModuleApi].isEmpty
 
   /** Checks whether or not a specific module is also a test module containing test sources */
   private def isTestModule(javaModule: JavaModuleApi): Boolean =
