@@ -10,13 +10,7 @@ import mill.util.Jvm
 import mill.javalib.api.{CompilationResult, Versions}
 import mill.javalib.api.JvmWorkerUtil.{scalaOrganization as scalaOrganization0, *}
 import mainargs.Flag
-import mill.api.daemon.internal.bsp.{
-  BspBuildTarget,
-  BspJavaModuleApi,
-  BspModuleApi,
-  ScalaBuildTarget
-}
-import mill.api.daemon.internal.idea.GenIdeaInternalApi
+import mill.api.daemon.internal.bsp.{BspBuildTarget, BspModuleApi, ScalaBuildTarget}
 import mill.api.daemon.internal.{ScalaModuleApi, ScalaPlatform, internal}
 import mill.javalib.dependency.versions.{ValidVersion, Version}
 import mill.javalib.{CompileFor, SemanticDbJavaModule}
