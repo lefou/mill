@@ -1,4 +1,5 @@
 package build.runner.codesig
+
 import mill.*
 import mill.scalalib.*
 import millbuild.*
@@ -38,12 +39,12 @@ object `package` extends MillPublishScalaModule {
     }
 
     object cases extends Cross[CaseModule](caseKeys)
-    trait CaseModule extends ScalaModule with Cross.Module[String] {
+    trait CaseModule extends ScalaModule with Cross.Module[String] with TestMarker {
       // Skip BSP export for these case modules because there are a lot of them which can slow
       // down the IDE, and they're small enough editing them without IDE support is fine anyway
       override def enableBsp = false
       def caseName = crossValue
-      object external extends ScalaModule {
+      object external extends ScalaModule with TestMarker {
         override def enableBsp = false
         def scalaVersion = Deps.scalaVersion
       }

@@ -207,7 +207,7 @@ implicit object DepSegment extends Cross.ToSegments[Dep]({ dep =>
       List(depString.replace(':', '_'))
     })
 
-trait DependencyFetchDummy extends ScalaModule with Cross.Module[Dep] {
+trait DependencyFetchDummy extends ScalaModule with Cross.Module[Dep] with TestMarker {
   def scalaVersion = Deps.scala2Version
   def compileMvnDeps = Seq(crossValue)
 }
@@ -227,7 +227,7 @@ object dummyTransitive extends Cross[DependencyFetchDummy](Deps.transitiveDeps)
 val androidDummyDeps: Seq[Dep] = Deps.AndroidDeps.updateable
 
 object dummyAndroid extends Cross[AndroidDependencyFetchDummy](androidDummyDeps)
-trait AndroidDependencyFetchDummy extends DependencyFetchDummy {
+trait AndroidDependencyFetchDummy extends DependencyFetchDummy with TestMarker {
   override def repositoriesTask: Task[Seq[Repository]] = Task.Anon {
     super.repositoriesTask() :+ AndroidSdkModule.mavenGoogle
   }
