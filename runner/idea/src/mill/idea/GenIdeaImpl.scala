@@ -7,8 +7,26 @@ import java.net.URL
 import coursier.core.compatibility.xmlParseDom
 import coursier.maven.Pom
 import mill.api.*
-import mill.api.daemon.internal.{EvaluatorApi, IdeUtils, JavaModuleApi, MillBuildRootModuleApi, ModuleApi, ScalaJSModuleApi, ScalaModuleApi, ScalaNativeModuleApi, TaskApi, TestModuleApi}
-import mill.api.daemon.internal.idea.{Element, GenIdeaInternalApi, IdeaConfigFile, JavaFacet, ResolvedModule}
+import mill.api.daemon.internal.{
+  EvaluatorApi,
+  IdeUtils,
+  MillBuildRootModuleApi,
+  ModuleAdapterApi,
+  ModuleApi,
+  ScalaJSModuleApi,
+  ScalaModuleApi,
+  ScalaNativeModuleApi,
+  TaskApi,
+  TestModuleApi
+}
+import mill.api.daemon.internal.idea.{
+  Element,
+  GenIdeaInternalApi,
+  GenIdeaModuleApi,
+  IdeaConfigFile,
+  JavaFacet,
+  ResolvedModule
+}
 import mill.util.BuildInfo
 import org.eclipse.jgit.ignore.{FastIgnoreRule, IgnoreNode}
 import os.SubPath
@@ -130,16 +148,18 @@ class GenIdeaImpl(
         }
       }
 
-    val modules: Seq[(segments: Segments, module: JavaModuleApi, evaluator: EvaluatorApi)] =
+    type SupportedModule = (GenIdeaModuleApi & ModuleAdapterApi)
+
+    val modules: Seq[(segments: Segments, module: SupportedModule, evaluator: EvaluatorApi)] =
       foundModules
         .collect {
-          case x @ (module = m: JavaModuleApi) if !m.skipIdea =>
+          case x @ (module = m: SupportedModule) if !m.skipIdea =>
             (segments = x.segments, module = m, evaluator = x.evaluator)
         }
         .distinct
 
     lazy val modulesByEvaluator
-        : Map[EvaluatorApi, Seq[(segments: Segments, module: JavaModuleApi)]] =
+        : Map[EvaluatorApi, Seq[(segments: Segments, module: SupportedModule)]] =
       modules.groupMap(_.evaluator) { m => (segments = m.segments, module = m.module) }
 
     // is head the right one?
@@ -151,7 +171,10 @@ class GenIdeaImpl(
         (
           ev,
           ms.map { m =>
-            m.module.adaptTo[GenIdeaInternalApi].get.genIdeaResolvedModule(ideaConfigVersion, m.segments)
+            m.module.adaptTo[GenIdeaInternalApi].get.genIdeaResolvedModule(
+              ideaConfigVersion,
+              m.segments
+            )
           }
         )
       }
