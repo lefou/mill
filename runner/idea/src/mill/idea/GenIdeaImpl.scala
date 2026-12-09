@@ -11,7 +11,6 @@ import mill.api.daemon.internal.{
   EvaluatorApi,
   IdeUtils,
   MillBuildRootModuleApi,
-  ModuleAdapterApi,
   ModuleApi,
   ScalaJSModuleApi,
   ScalaModuleApi,
@@ -148,7 +147,7 @@ class GenIdeaImpl(
         }
       }
 
-    type SupportedModule = (GenIdeaModuleApi & ModuleAdapterApi)
+    type SupportedModule = ModuleApi & GenIdeaModuleApi
 
     val modules: Seq[(segments: Segments, module: SupportedModule, evaluator: EvaluatorApi)] =
       foundModules

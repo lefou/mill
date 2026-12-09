@@ -14,7 +14,7 @@ import ch.epfl.scala.bsp4j.{
   ScalacOptionsResult
 }
 import mill.api.daemon.internal.bsp.BspJavaModuleApi
-import mill.api.daemon.internal.{JavaModuleApi, ModuleAdapterApi, ScalaModuleApi, TestModuleApi}
+import mill.api.daemon.internal.{JavaModuleApi, ScalaModuleApi, TestModuleApi}
 import mill.bsp.worker.Utils.sanitizeUri
 import mill.javalib.internal.WrappedSources
 
@@ -36,8 +36,7 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
     handlerTasks(
       targetIds = _ => p.getTargets.asScala.toSeq,
       tasks = {
-        case m: ModuleAdapterApi
-            if m.adaptTo[BspJavaModuleApi].isDefined && m.adaptTo[ScalaModuleApi].isDefined =>
+        case m if m.adaptTo[BspJavaModuleApi].isDefined && m.adaptTo[ScalaModuleApi].isDefined =>
           m.adaptTo[BspJavaModuleApi].get.bspBuildTargetScalacOptions(
             sessionInfo.clientType.mergeResourcesIntoClasses,
             enableJvmCompileClasspathProvider = sessionInfo.enableJvmCompileClasspathProvider,
@@ -105,8 +104,9 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
       : CompletableFuture[WrappedSourcesResult] =
     handlerTasks(
       targetIds = _ => params.getTargets.asScala,
-      tasks = { case m: ModuleAdapterApi if m.adaptTo[BspJavaModuleApi].isDefined  =>
-        m.adaptTo[BspJavaModuleApi].get.bspBuildTargetWrappedSources
+      tasks = {
+        case m if m.adaptTo[BspJavaModuleApi].isDefined =>
+          m.adaptTo[BspJavaModuleApi].get.bspBuildTargetWrappedSources
       },
       requestDescription =
         s"Getting wrapped sources of ${params.getTargets.asScala.map(_.getUri).mkString(", ")}",

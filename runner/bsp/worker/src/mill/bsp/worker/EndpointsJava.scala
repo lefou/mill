@@ -2,8 +2,13 @@ package mill.bsp.worker
 
 import java.util.concurrent.CompletableFuture
 import scala.jdk.CollectionConverters.*
-import ch.epfl.scala.bsp4j.{JavaBuildServer, JavacOptionsItem, JavacOptionsParams, JavacOptionsResult}
-import mill.api.daemon.internal.{JavaModuleApi, ModuleAdapterApi}
+import ch.epfl.scala.bsp4j.{
+  JavaBuildServer,
+  JavacOptionsItem,
+  JavacOptionsParams,
+  JavacOptionsResult
+}
+import mill.api.daemon.internal.JavaModuleApi
 import mill.api.daemon.internal.bsp.BspJavaModuleApi
 import mill.bsp.worker.Utils.sanitizeUri
 
@@ -15,7 +20,7 @@ private trait EndpointsJava extends JavaBuildServer with EndpointsApi {
       targetIds = _ => javacOptionsParams.getTargets.asScala,
       tasks = {
         // We ignore all non-JavaModule
-        case m: ModuleAdapterApi if m.adaptTo[BspJavaModuleApi].isDefined  =>
+        case m if m.adaptTo[BspJavaModuleApi].isDefined =>
           m.adaptTo[BspJavaModuleApi].get.bspBuildTargetJavacOptions(
             sessionInfo.clientType.mergeResourcesIntoClasses,
             sessionInfo.clientWantsSemanticDb

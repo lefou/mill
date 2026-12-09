@@ -5,7 +5,7 @@ import mill.api.daemon.internal.eclipse.GenEclipseInternalApi
 import mill.api.daemon.internal.idea.{GenIdeaInternalApi, GenIdeaModuleApi}
 import mill.api.daemon.internal.{EvaluatorApi, ModuleApi, TaskApi, UnresolvedPathApi}
 
-trait JavaModuleApi extends ModuleApi with GenIdeaModuleApi with ModuleAdapterApi {
+trait JavaModuleApi extends ModuleApi with GenIdeaModuleApi {
 
   def moduleDepsChecked: Seq[JavaModuleApi] = Nil
 

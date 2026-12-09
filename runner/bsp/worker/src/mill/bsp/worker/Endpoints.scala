@@ -142,12 +142,12 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
       originId = ""
     ) { (ctx, _) =>
       val depsIds = ctx.module match {
-        case m: ModuleAdapterApi if m.adaptTo[JavaModuleApi].isDefined =>
+        case m if m.adaptTo[JavaModuleApi].isDefined =>
           val jm = m.adaptTo[JavaModuleApi].get
           (jm.recursiveModuleDeps ++ jm.compileModuleDepsChecked)
             .distinct
             .collect {
-              case bm: ModuleAdapterApi if bm.adaptTo[BspModuleApi].isDefined =>
+              case bm if bm.adaptTo[BspModuleApi].isDefined =>
                 ctx.state.bspIdByModule(bm.adaptTo[BspModuleApi].get)
             }
         case _ => Seq()
@@ -205,7 +205,7 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
     handlerTasks(
       targetIds = _ => sourcesParams.getTargets.asScala,
       tasks = {
-        case module: ModuleAdapterApi if module.adaptTo[BspJavaModuleApi].isDefined =>
+        case module if module.adaptTo[BspJavaModuleApi].isDefined =>
           module.adaptTo[BspJavaModuleApi].get.bspBuildTargetSources
       },
       requestDescription =
@@ -235,7 +235,7 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
       : CompletableFuture[InverseSourcesResult] = {
     handlerEvaluators() { (state, logger) =>
       val tasksEvaluators = state.bspModulesIdList.collect {
-        case (id, (m: ModuleAdapterApi, ev)) if m.adaptTo[BspJavaModuleApi].isDefined =>
+        case (id, (m, ev)) if m.adaptTo[BspJavaModuleApi].isDefined =>
           (
             result = m.adaptTo[BspJavaModuleApi].get.bspBuildTargetInverseSources(
               id,
@@ -268,7 +268,7 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
     handlerTasks(
       targetIds = _ => p.getTargets.asScala,
       tasks = {
-        case m: ModuleAdapterApi if m.adaptTo[BspJavaModuleApi].isDefined =>
+        case m if m.adaptTo[BspJavaModuleApi].isDefined =>
           m.adaptTo[BspJavaModuleApi].get.bspBuildTargetDependencySources
       },
       requestDescription =
@@ -287,7 +287,7 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
     handlerTasks(
       targetIds = _ => params.getTargets.asScala,
       tasks = {
-        case m: ModuleAdapterApi if m.adaptTo[BspJavaModuleApi].isDefined =>
+        case m if m.adaptTo[BspJavaModuleApi].isDefined =>
           m.adaptTo[BspJavaModuleApi].get.bspBuildTargetDependencyModules
       },
       requestDescription = "Getting external dependencies of {}",
@@ -311,7 +311,7 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
     handlerTasks(
       targetIds = _ => p.getTargets.asScala,
       tasks = {
-        case m: ModuleAdapterApi if m.adaptTo[BspJavaModuleApi].isDefined =>
+        case m if m.adaptTo[BspJavaModuleApi].isDefined =>
           m.adaptTo[BspJavaModuleApi].get.bspBuildTargetResources
       },
       requestDescription = "Getting resources of {}",
@@ -600,7 +600,7 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
     handlerEvaluators() { (state, logger) =>
       val tasksEvs = state.bspModulesIdList
         .collectFirst {
-          case (_, (m: ModuleAdapterApi, ev)) if m.adaptTo[BspJavaModuleApi].isDefined =>
+          case (_, (m, ev)) if m.adaptTo[BspJavaModuleApi].isDefined =>
             Seq(((m, m.adaptTo[BspJavaModuleApi].get.bspLoggingTest), ev))
         }
         .getOrElse {
