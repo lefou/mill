@@ -5,9 +5,6 @@ import mill.api.daemon.internal.eclipse.GenEclipseInternalApi
 import mill.api.daemon.internal.idea.{GenIdeaInternalApi, GenIdeaModuleApi}
 import mill.api.daemon.internal.{EvaluatorApi, ModuleApi, TaskApi, UnresolvedPathApi}
 
-import scala.reflect.{ClassTag, classTag}
-import scala.annotation.nowarn
-
 trait JavaModuleApi extends ModuleApi with GenIdeaModuleApi with ModuleAdapterApi {
 
   def moduleDepsChecked: Seq[JavaModuleApi] = Nil
@@ -61,16 +58,6 @@ trait JavaModuleApi extends ModuleApi with GenIdeaModuleApi with ModuleAdapterAp
 //      case NonFatal(_) => false
 //    }
 
-//  override def adaptTo[T: ClassTag]: Option[T] = super.adaptTo[T].orElse {
-//    val rt = classTag[T].runtimeClass
-////    if (rt == classOf[BspJavaModuleApi])
-////      Some(bspJavaModule().asInstanceOf[T]: @nowarn("cat=deprecation"))
-////    else if (rt == classOf[GenIdeaInternalApi])
-////      Some(genIdeaInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))
-////    else if (rt == classOf[GenEclipseInternalApi])
-////      Some(genEclipseInternal().asInstanceOf[T]: @nowarn("cat=deprecation"))
-//    else None
-//  }
 }
 
 object JavaModuleApi
