@@ -9,6 +9,7 @@ import mill.api.daemon.internal.internal
 import mill.api.{ModuleCtx, PathRef}
 import mill.javalib.{BoundDep, Dep, JavaModule}
 import mill.api.JsonFormatters.given
+
 trait GenIdeaModule extends mill.api.Module with GenIdeaInternalApi {
   private[mill] val jarCollector: PartialFunction[PathRef, Path] = {
     case p if p.path.ext == "jar" => p.path.toNIO
