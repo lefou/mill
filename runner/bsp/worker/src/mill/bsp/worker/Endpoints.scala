@@ -130,8 +130,8 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
       originId = ""
     ) { (ctx, _) =>
       val depsIds = ctx.module match {
-        case m if m.adaptTo[JavaModuleApi].isDefined =>
-          val jm = m.adaptTo[JavaModuleApi].get
+        case m if m.adaptTo[JavaModuleDepsApi].isDefined =>
+          val jm = m.adaptTo[JavaModuleDepsApi].get
           (jm.recursiveModuleDeps ++ jm.compileModuleDepsChecked)
             .distinct
             .collect {
@@ -323,10 +323,10 @@ trait MillBspEndpoints extends BuildServer with MillTestBuildServer with Endpoin
       val compileTasksEvs = p.getTargets.asScala.distinct.map(state.bspModulesById).collect {
         case (m: SemanticDbJavaModuleApi, ev) if sessionInfo.clientWantsSemanticDb =>
           ((m, m.bspBuildTargetCompileSemanticDb), ev)
-        case (m: JavaModuleApi, ev) => (
+        case (m, ev) if m.adaptTo[JavaModuleApi].isDefined => (
             (
               m,
-              m.bspBuildTargetCompile(sessionInfo.clientType.mergeResourcesIntoClasses)
+              m.adaptTo[JavaModuleApi].get.bspBuildTargetCompile(sessionInfo.clientType.mergeResourcesIntoClasses)
             ),
             ev
           )

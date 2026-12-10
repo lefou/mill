@@ -6,6 +6,7 @@ import mill.api.daemon.internal.{
   BaseModuleApi,
   EvaluatorApi,
   JavaModuleApi,
+  JavaModuleDepsApi,
   MillBuildRootModuleApi,
   ModuleApi,
   TaskApi
@@ -89,10 +90,13 @@ class BspEvaluators(
     val bspIdByModule = modulesById.view.mapValues(_._1).map(_.swap).toMap
     val targetSnapshots = modulesIdList.map { case (id, (module, _)) =>
       val dependencyUris = module match {
-        case jm: JavaModuleApi =>
-          (jm.recursiveModuleDeps ++ jm.compileModuleDepsChecked)
+        case jm if jm.adaptTo[JavaModuleDepsApi].isDefined =>
+          (jm.adaptTo[JavaModuleDepsApi].get.recursiveModuleDeps ++
+            jm.adaptTo[JavaModuleDepsApi].get.compileModuleDepsChecked)
             .distinct
-            .collect { case bm: BspModuleApi => bm }
+            .collect {
+              case bm if bm.adaptTo[BspModuleApi].isDefined => bm.adaptTo[BspModuleApi].get
+            }
             .flatMap(bm => bspIdByModule.get(bm).map(_.getUri))
             .sorted
         case _ => Nil

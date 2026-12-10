@@ -1,25 +1,9 @@
 package mill.bsp.worker
 
 import ch.epfl.scala.bsp4j
-import ch.epfl.scala.bsp4j.{
-  BuildClient,
-  BuildTarget,
-  BuildTargetCapabilities,
-  BuildTargetIdentifier,
-  OutputPathItem,
-  OutputPathItemKind,
-  StatusCode,
-  TaskId
-}
+import ch.epfl.scala.bsp4j.{BuildClient, BuildTarget, BuildTargetCapabilities, BuildTargetIdentifier, OutputPathItem, OutputPathItemKind, StatusCode, TaskId}
 import mill.api.ExecResult.{Skipped, Success}
-import mill.api.daemon.internal.{
-  ExecutionResultsApi,
-  EvaluatorApi,
-  JavaModuleApi,
-  ModuleApi,
-  PathRefApi,
-  TaskApi
-}
+import mill.api.daemon.internal.{EvaluatorApi, ExecutionResultsApi, JavaModuleApi, JavaModuleDepsApi, ModuleApi, PathRefApi, TaskApi}
 import mill.api.daemon.internal.bsp.{BspBuildTarget, BspModuleApi, JvmBuildTarget}
 import mill.internal.SpanningForest
 
@@ -221,7 +205,7 @@ object Utils {
 
     val graph: IndexedSeq[Array[Int]] = indexToModule.map { m =>
       val deps = m match {
-        case jm: JavaModuleApi => jm.moduleDepsChecked ++ jm.compileModuleDepsChecked
+        case jm: JavaModuleDepsApi => jm.moduleDepsChecked ++ jm.compileModuleDepsChecked
         case _ => Nil
       }
       deps.flatMap(moduleToIndex.get).toArray

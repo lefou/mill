@@ -29,7 +29,7 @@ trait RunModule extends WithJvmWorkerModule with RunModuleApi {
   private lazy val bspExt = ModuleRef(new BspRunModule(this) {}.internalBspRunModule)
 
   @deprecated("Use adaptTo[BspRunModuleApi] instead", "Mill after 1.4.1")
-  private[mill] def bspRunModule: () => BspRunModuleApi = () => bspExt()
+  private[mill] def bspRunModule: () => BspRunModuleApi = () => adaptTo[BspRunModuleApi].get
 
   override def adaptTo[T: ClassTag]: Option[T] = {
     val rt = classTag[T].runtimeClass

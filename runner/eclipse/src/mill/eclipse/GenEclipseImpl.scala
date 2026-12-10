@@ -1,16 +1,7 @@
 package mill.eclipse
 
 import mill.api.daemon.internal.eclipse.{GenEclipseInternalApi, ResolvedModule}
-import mill.api.daemon.internal.{
-  EvaluatorApi,
-  IdeUtils,
-  JavaModuleApi,
-  KotlinModuleApi,
-  ModuleApi,
-  ScalaModuleApi,
-  TaskApi,
-  TestModuleApi
-}
+import mill.api.daemon.internal.{EvaluatorApi, IdeUtils, JavaModuleApi, JavaModuleDepsApi, KotlinModuleApi, ModuleApi, ScalaModuleApi, TaskApi, TestModuleApi}
 
 import java.nio.file.{Files, Path, Paths}
 import scala.collection.mutable
@@ -385,8 +376,8 @@ object GenEclipseImpl {
       module.adaptTo[KotlinModuleApi].isEmpty
 
   /** Checks whether or not a specific module is also a test module containing test sources */
-  private def isTestModule(javaModule: JavaModuleApi): Boolean =
-    javaModule.isInstanceOf[TestModuleApi]
+  private def isTestModule(javaModule: JavaModuleDepsApi): Boolean =
+    javaModule.adaptTo[TestModuleApi].isDefined
 
   /**
    *  When we have a dependency from any module, we want to provide to Eclipse as much information

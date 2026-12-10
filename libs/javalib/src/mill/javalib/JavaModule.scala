@@ -73,7 +73,7 @@ trait JavaModule
   }
   @deprecated("Use adaptTo[BspJavaModuleApi] instead", "Mill after 1.4.1")
   override private[mill] def bspJavaModule: () => BspJavaModuleApi =
-    () => bspExt()
+    () => adaptTo[BspJavaModuleApi].get
 
   private[mill] lazy val genEclipseInternalExt: ModuleRef[mill.javalib.eclipse.GenEclipseModule] = {
     ModuleRef(new mill.javalib.eclipse.GenEclipseModule.Wrap(this) {}.internalGenEclipse)
@@ -81,7 +81,7 @@ trait JavaModule
 
   @deprecated("Use adaptTo[GenEclipseInternalApi] instead", "Mill after 1.4.1")
   private[mill] override def genEclipseInternal: () => GenEclipseInternalApi =
-    () => genEclipseInternalExt()
+    () => adaptTo[GenEclipseInternalApi].get
 
   private[mill] lazy val genIdeaInternalExt: ModuleRef[mill.javalib.idea.GenIdeaModule] = {
     ModuleRef(new mill.javalib.idea.GenIdeaModule.Wrap(this) {}.internalGenIdea)
@@ -89,7 +89,7 @@ trait JavaModule
 
   @deprecated("Use adaptTo[GenIdeaInternalApi] instead", "Mill after 1.4.1")
   private[mill] override def genIdeaInternal: () => GenIdeaInternalApi =
-    () => genIdeaInternalExt()
+    () => adaptTo[GenIdeaInternalApi].get
 
   override def adaptTo[T: ClassTag]: Option[T] = {
     val rt = classTag[T].runtimeClass
