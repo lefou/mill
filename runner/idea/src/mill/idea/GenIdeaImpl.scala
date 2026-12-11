@@ -166,7 +166,7 @@ class GenIdeaImpl(
       .map(url => os.Path(java.nio.file.Paths.get(url.toURI)))
 
     def resolveTasks: Map[EvaluatorApi, Seq[TaskApi[ResolvedModule]]] =
-      modulesByEvaluator.map { case (ev, ms) =>
+      modulesByEvaluator.map { (ev, ms) =>
         (
           ev,
           ms.map { m =>
