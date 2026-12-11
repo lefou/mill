@@ -110,7 +110,10 @@ trait MillStableJavaModule extends MillPublishJavaModule with Mima {
     // new override calling super, with default impl: adds the Scala.js test bridge to the dependencies
     ProblemFilter.exclude[ReversedMissingMethodProblem](
       "mill.scalajslib.TestScalaJSModule.mill$scalajslib$TestScalaJSModule$$super$mandatoryMvnDeps"
-    )
+    ),
+    // more internal APIs
+    ProblemFilter.exclude[Problem]("mill.api.daemon.internal.eclipse.*"),
+    ProblemFilter.exclude[Problem]("mill.api.daemon.internal.idea.*")
   )
 
   def mimaPreviousVersions: T[Seq[String]] = Settings.mimaBaseVersions

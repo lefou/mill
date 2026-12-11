@@ -7,7 +7,13 @@ import mill.api.daemon.internal.{EvaluatorApi, ModuleApi, TaskApi, UnresolvedPat
 
 trait JavaModuleApi extends JavaModuleDepsApi with JavaModuleBspCompileApi {
 
-  def moduleDepsChecked: Seq[JavaModuleDepsApi] = Nil
+  override def moduleDepsChecked: Seq[JavaModuleApi] = Nil
+
+  override def recursiveModuleDeps: Seq[JavaModuleApi]
+
+  override def compileModuleDepsChecked: Seq[JavaModuleApi]
+
+  override def transitiveModuleCompileModuleDeps: Seq[JavaModuleApi]
 
   def javacOptions: TaskApi[Seq[String]]
 
