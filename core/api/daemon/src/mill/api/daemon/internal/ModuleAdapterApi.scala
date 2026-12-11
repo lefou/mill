@@ -22,5 +22,5 @@ trait ModuleAdapterApi {
 }
 
 object ModuleAdapter {
-  def unapply[T <: ModuleAdapterApi: ClassTag](module: T): Option[T] = module.adaptTo[T]
+  def unapply[T: ClassTag](module: ModuleAdapterApi): Option[T] = module.adaptTo[T]
 }
