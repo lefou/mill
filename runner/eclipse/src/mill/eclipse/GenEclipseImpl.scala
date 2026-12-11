@@ -1,7 +1,17 @@
 package mill.eclipse
 
 import mill.api.daemon.internal.eclipse.{GenEclipseInternalApi, ResolvedModule}
-import mill.api.daemon.internal.{EvaluatorApi, IdeUtils, JavaModuleApi, JavaModuleDepsApi, KotlinModuleApi, ModuleApi, ScalaModuleApi, TaskApi, TestModuleApi}
+import mill.api.daemon.internal.{
+  EvaluatorApi,
+  IdeUtils,
+  JavaModuleDepsApi,
+  KotlinModuleApi,
+  ModuleAdapter,
+  ModuleApi,
+  ScalaModuleApi,
+  TaskApi,
+  TestModuleApi
+}
 
 import java.nio.file.{Files, Path, Paths}
 import scala.collection.mutable
@@ -68,12 +78,9 @@ class GenEclipseImpl(private val evaluators: Seq[EvaluatorApi]) {
   private def getAggregatedJavaModules(evaluator: EvaluatorApi): Map[Path, JavaModuleDto] = {
     val aggregatedJavaModules = mutable.Map.empty[Path, JavaModuleDto]
 
-    val allJavaModules = transitiveModules(evaluator.rootModule)
+    val allJavaModules: Seq[JavaModuleDepsApi] = transitiveModules(evaluator.rootModule)
       .filter(module => isOnlyJavaModuleApi(module))
-      .collect {
-        case module if module.adaptTo[JavaModuleApi].isDefined =>
-          module.adaptTo[JavaModuleApi].get
-      }
+      .collect { case ModuleAdapter[JavaModuleDepsApi](module) => module }
 
     for (javaModule <- allJavaModules) {
       val childModuleDir = javaModule.moduleDirJava
@@ -84,11 +91,11 @@ class GenEclipseImpl(private val evaluators: Seq[EvaluatorApi]) {
         // is a test module but for whatever reason no parent with production code, then also add
         // a new DTO for it as well!
         aggregatedJavaModules +=
-          (childModuleDir ->
-            JavaModuleDto(evaluator, javaModule, mutable.Set.empty[JavaModuleApi]))
+          (childModuleDir -> JavaModuleDto(evaluator, javaModule, mutable.Set.empty))
       } else {
         // This is a test module that will be added to the parent Java Module.
-        parentJavaModule.addSourceSetModule(javaModule)
+        parentJavaModule.
+        addSourceSetModule(javaModule)
       }
     }
 
@@ -371,7 +378,7 @@ object GenEclipseImpl {
    *  the box - it is only supported via third-party plug-ins.
    */
   private def isOnlyJavaModuleApi(module: ModuleApi): Boolean =
-    module.adaptTo[JavaModuleApi].isDefined &&
+    module.adaptTo[JavaModuleDepsApi].isDefined &&
       module.adaptTo[ScalaModuleApi].isEmpty &&
       module.adaptTo[KotlinModuleApi].isEmpty
 
@@ -446,12 +453,12 @@ object GenEclipseImpl {
    *  @param module the (production code) module that will be the base for the Eclipse project
    *  @param sourceSetModules Mill modules used for direct nested test source sets
    */
-  private case class JavaModuleDto(
-      evaluatorApi: EvaluatorApi,
-      module: JavaModuleApi,
-      sourceSetModules: mutable.Set[JavaModuleApi]
+  private class JavaModuleDto(
+      val evaluatorApi: EvaluatorApi,
+      val module: JavaModuleDepsApi,
+      val sourceSetModules: mutable.Set[JavaModuleDepsApi]
   ) {
-    def addSourceSetModule(module: JavaModuleApi): Unit = {
+    def addSourceSetModule(module: JavaModuleDepsApi): Unit = {
       sourceSetModules += module
     }
   }
