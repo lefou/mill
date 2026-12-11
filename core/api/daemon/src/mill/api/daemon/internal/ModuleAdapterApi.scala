@@ -13,7 +13,7 @@ trait ModuleAdapterApi {
    * @return `Some(module)` if the module can be adapted, `None` otherwise.
    */
   def adaptTo[T: ClassTag]: Option[T] = {
-    val rt: Class[_] = classTag[T].runtimeClass
+    val rt: Class[?] = classTag[T].runtimeClass
     // In case we already implement the interface in question, use it directly
     if (rt.isAssignableFrom(this.getClass())) Some(this.asInstanceOf[T])
     else None
