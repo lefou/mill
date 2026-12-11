@@ -11,6 +11,7 @@ import mill.api.daemon.internal.{
   EvaluatorApi,
   IdeUtils,
   MillBuildRootModuleApi,
+  ModuleAdapter,
   ModuleApi,
   ScalaJSModuleApi,
   ScalaModuleApi,
@@ -169,12 +170,13 @@ class GenIdeaImpl(
       modulesByEvaluator.map { (ev, ms) =>
         (
           ev,
-          ms.map { m =>
+          ms.map {
             // We assume, all GenIdeaModuleApi modules, also can adapt to GenIdeaInternalApi
-            m.module.adaptTo[GenIdeaInternalApi].get.genIdeaResolvedModule(
-              ideaConfigVersion,
-              m.segments
-            )
+            case m @ (module = ModuleAdapter[GenIdeaInternalApi](im)) =>
+              im.genIdeaResolvedModule(
+                ideaConfigVersion,
+                m.segments
+              )
           }
         )
       }
