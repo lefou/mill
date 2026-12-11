@@ -91,12 +91,11 @@ class BspEvaluators(
     val bspIdByModule = modulesById.view.mapValues(_._1).map(_.swap).toMap
     val targetSnapshots = modulesIdList.map { case (id, (module, _)) =>
       val dependencyUris = module match {
-        case jm if jm.adaptTo[JavaModuleDepsApi].isDefined =>
-          (jm.adaptTo[JavaModuleDepsApi].get.recursiveModuleDeps ++
-            jm.adaptTo[JavaModuleDepsApi].get.compileModuleDepsChecked)
+        case ModuleAdapter[JavaModuleDepsApi](jm) =>
+          (jm.recursiveModuleDeps ++ jm.compileModuleDepsChecked)
             .distinct
             .collect {
-              case bm if bm.adaptTo[BspModuleApi].isDefined => bm.adaptTo[BspModuleApi].get
+              case ModuleAdapter[BspModuleApi](bm) => bm
             }
             .flatMap(bm => bspIdByModule.get(bm).map(_.getUri))
             .sorted

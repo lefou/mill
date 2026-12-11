@@ -14,7 +14,12 @@ import ch.epfl.scala.bsp4j.{
   JvmTestEnvironmentResult
 }
 import mill.api.daemon.internal.bsp.BspRunModuleApi
-import mill.api.daemon.internal.{JavaModuleBspCompileApi, JavaModuleDepsApi, TestModuleApi}
+import mill.api.daemon.internal.{
+  JavaModuleBspCompileApi,
+  JavaModuleDepsApi,
+  ModuleAdapter,
+  TestModuleApi
+}
 import mill.bsp.worker.Utils.sanitizeUri
 
 import java.util.concurrent.CompletableFuture
@@ -48,11 +53,10 @@ private trait EndpointsJvm extends JvmBuildServer with EndpointsApi {
     handlerTasks(
       targetIds = _ => targetIds,
       tasks = {
-        case m
-            if m.adaptTo[BspRunModuleApi].isDefined &&
-              m.adaptTo[TestModuleApi].isDefined &&
+        case ModuleAdapter[BspRunModuleApi](m)
+            if m.adaptTo[TestModuleApi].isDefined &&
               m.adaptTo[JavaModuleDepsApi].isDefined =>
-          m.adaptTo[BspRunModuleApi].get.bspJvmTestEnvironment
+          m.bspJvmTestEnvironment
       },
       requestDescription = "Getting JVM test environment of {}",
       originId = originId
@@ -97,8 +101,8 @@ private trait EndpointsJvm extends JvmBuildServer with EndpointsApi {
     handlerTasks(
       targetIds = _ => targetIds,
       tasks = {
-        case m if m.adaptTo[BspRunModuleApi].isDefined =>
-          m.adaptTo[BspRunModuleApi].get.bspJvmRunEnvironment
+        case ModuleAdapter[BspRunModuleApi](m) =>
+          m.bspJvmRunEnvironment
       },
       requestDescription = "Getting JVM run environment of {}",
       originId = originId
@@ -125,10 +129,8 @@ private trait EndpointsJvm extends JvmBuildServer with EndpointsApi {
     handlerTasks(
       targetIds = _ => params.getTargets.asScala,
       tasks = {
-        case m if m.adaptTo[JavaModuleBspCompileApi].isDefined =>
-          m.adaptTo[JavaModuleBspCompileApi].get.bspCompileClasspath(
-            sessionInfo.clientType.mergeResourcesIntoClasses
-          )
+        case ModuleAdapter[JavaModuleBspCompileApi](m) =>
+          m.bspCompileClasspath(sessionInfo.clientType.mergeResourcesIntoClasses)
       },
       requestDescription = "Getting JVM compile class path of {}",
       originId = ""

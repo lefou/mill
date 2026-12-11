@@ -14,7 +14,7 @@ import ch.epfl.scala.bsp4j.{
   ScalacOptionsResult
 }
 import mill.api.daemon.internal.bsp.BspJavaModuleApi
-import mill.api.daemon.internal.{ScalaModuleApi, TestModuleApi}
+import mill.api.daemon.internal.{ModuleAdapter, ScalaModuleApi, TestModuleApi}
 import mill.bsp.worker.Utils.sanitizeUri
 import mill.javalib.internal.WrappedSources
 
@@ -36,8 +36,8 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
     handlerTasks(
       targetIds = _ => p.getTargets.asScala.toSeq,
       tasks = {
-        case m if m.adaptTo[BspJavaModuleApi].isDefined && m.adaptTo[ScalaModuleApi].isDefined =>
-          m.adaptTo[BspJavaModuleApi].get.bspBuildTargetScalacOptions(
+        case ModuleAdapter[BspJavaModuleApi](m) if m.adaptTo[ScalaModuleApi].isDefined =>
+          m.bspBuildTargetScalacOptions(
             sessionInfo.clientType.mergeResourcesIntoClasses,
             enableJvmCompileClasspathProvider = sessionInfo.enableJvmCompileClasspathProvider,
             clientWantsSemanticDb = sessionInfo.clientWantsSemanticDb
@@ -62,8 +62,9 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
       : CompletableFuture[ScalaMainClassesResult] =
     handlerTasks(
       targetIds = _ => p.getTargets.asScala.toSeq,
-      tasks = { case m: ScalaModuleApi =>
-        m.adaptTo[BspJavaModuleApi].get.bspBuildTargetScalaMainClasses
+      tasks = {
+        case ModuleAdapter[BspJavaModuleApi](m) if m.adaptTo[ScalaModuleApi].isDefined =>
+          m.bspBuildTargetScalaMainClasses
       },
       requestDescription = "Getting main classes of {}",
       originId = p.getOriginId
@@ -105,8 +106,8 @@ private trait EndpointsScala extends ScalaBuildServer with ScalaScriptBuildServe
     handlerTasks(
       targetIds = _ => params.getTargets.asScala,
       tasks = {
-        case m if m.adaptTo[BspJavaModuleApi].isDefined =>
-          m.adaptTo[BspJavaModuleApi].get.bspBuildTargetWrappedSources
+        case ModuleAdapter[BspJavaModuleApi](m) =>
+          m.bspBuildTargetWrappedSources
       },
       requestDescription =
         s"Getting wrapped sources of ${params.getTargets.asScala.map(_.getUri).mkString(", ")}",
