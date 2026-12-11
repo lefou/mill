@@ -54,9 +54,11 @@ class BspEvaluators(
   private def extractInputPaths(taskSelector: BspJavaModuleApi => TaskApi[?]): Seq[os.SubPath] = {
     evaluators
       .flatMap { ev =>
-        val tasks = Utils.transitiveModules(ev.rootModule).collect {
-          case ModuleAdapter[BspJavaModuleApi](m) => taskSelector(m)
-        }
+        val tasks = Utils.transitiveModules(ev.rootModule)
+          .collect {
+            case ModuleAdapter[BspJavaModuleApi](m) =>
+              taskSelector(m)
+          }
 
         Utils.findInputTasks(tasks) match {
           case Nil => Seq.empty
