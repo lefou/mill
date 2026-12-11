@@ -170,6 +170,7 @@ class GenIdeaImpl(
         (
           ev,
           ms.map { m =>
+            // We assume, all GenIdeaModuleApi modules, also can adapt to GenIdeaInternalApi
             m.module.adaptTo[GenIdeaInternalApi].get.genIdeaResolvedModule(
               ideaConfigVersion,
               m.segments
