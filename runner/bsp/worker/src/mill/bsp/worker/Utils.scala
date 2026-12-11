@@ -1,9 +1,25 @@
 package mill.bsp.worker
 
 import ch.epfl.scala.bsp4j
-import ch.epfl.scala.bsp4j.{BuildClient, BuildTarget, BuildTargetCapabilities, BuildTargetIdentifier, OutputPathItem, OutputPathItemKind, StatusCode, TaskId}
+import ch.epfl.scala.bsp4j.{
+  BuildClient,
+  BuildTarget,
+  BuildTargetCapabilities,
+  BuildTargetIdentifier,
+  OutputPathItem,
+  OutputPathItemKind,
+  StatusCode,
+  TaskId
+}
 import mill.api.ExecResult.{Skipped, Success}
-import mill.api.daemon.internal.{EvaluatorApi, ExecutionResultsApi, JavaModuleApi, JavaModuleDepsApi, ModuleApi, PathRefApi, TaskApi}
+import mill.api.daemon.internal.{
+  EvaluatorApi,
+  ExecutionResultsApi,
+  JavaModuleDepsApi,
+  ModuleApi,
+  PathRefApi,
+  TaskApi
+}
 import mill.api.daemon.internal.bsp.{BspBuildTarget, BspModuleApi, JvmBuildTarget}
 import mill.internal.SpanningForest
 

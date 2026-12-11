@@ -14,7 +14,7 @@ import ch.epfl.scala.bsp4j.{
   JvmTestEnvironmentResult
 }
 import mill.api.daemon.internal.bsp.BspRunModuleApi
-import mill.api.daemon.internal.{JavaModuleApi, TestModuleApi}
+import mill.api.daemon.internal.{JavaModuleBspCompileApi, TestModuleApi}
 import mill.bsp.worker.Utils.sanitizeUri
 
 import java.util.concurrent.CompletableFuture
@@ -125,8 +125,8 @@ private trait EndpointsJvm extends JvmBuildServer with EndpointsApi {
     handlerTasks(
       targetIds = _ => params.getTargets.asScala,
       tasks = {
-        case m if m.adaptTo[JavaModuleApi].isDefined =>
-          m.adaptTo[JavaModuleApi].get.bspCompileClasspath(sessionInfo.clientType.mergeResourcesIntoClasses)
+        case m if m.adaptTo[JavaModuleBspCompileApi].isDefined =>
+          m.adaptTo[JavaModuleBspCompileApi].get.bspCompileClasspath(sessionInfo.clientType.mergeResourcesIntoClasses)
       },
       requestDescription = "Getting JVM compile class path of {}",
       originId = ""

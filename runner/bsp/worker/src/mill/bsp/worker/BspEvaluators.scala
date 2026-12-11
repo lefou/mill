@@ -5,7 +5,6 @@ import mill.api.daemon.internal.bsp.BspModuleApi
 import mill.api.daemon.internal.{
   BaseModuleApi,
   EvaluatorApi,
-  JavaModuleApi,
   JavaModuleDepsApi,
   MillBuildRootModuleApi,
   ModuleApi,
