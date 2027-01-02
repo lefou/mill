@@ -5,7 +5,7 @@ import millbuild.*
 
 object `package` extends MillPublishScalaModule with BuildInfo {
   def moduleDeps =
-    Seq(build.core.api, build.libs.scalalib, build.libs.kotlinlib, build.libs.groovylib)
+    Seq(build.core.api, build.libs.scalalib, build.libs.kotlinlib, build.libs.groovylib, asm)
   def runModuleDeps = Seq(build.core.internal)
   def compileModuleDeps = Seq(build.core.internal)
 
@@ -20,8 +20,12 @@ object `package` extends MillPublishScalaModule with BuildInfo {
     BuildInfo.Value("groovyVersion", millbuild.Deps.groovyVersion)
   )
 
+  object asm extends MillPublishScalaModule {
+    def moduleDeps = Seq(build.core.api)
+  }
+
   object `asm-worker` extends MillPublishScalaModule {
-    def moduleDeps = Seq(build.libs.util)
+    def moduleDeps = Seq(build.libs.util, asm)
     def mvnDeps = Seq(Deps.asmTree)
   }
 }

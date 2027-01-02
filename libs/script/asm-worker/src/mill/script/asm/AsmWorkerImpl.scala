@@ -2,7 +2,7 @@ package mill.script.asm
 
 import org.objectweb.asm
 
-object AsmWorkerImpl {
+object AsmWorkerImpl extends AsmWorker {
 
   def generateSyntheticClasses(classesDir: java.nio.file.Path, mainMethods: Array[String]): Unit = {
     // Find the MillScriptMain_ class name to forward to

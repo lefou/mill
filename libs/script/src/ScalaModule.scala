@@ -1,11 +1,15 @@
 package mill.script
+
 import mill.*
 import mill.api.{Discover, ExternalModule, PathRef, Result, ScriptModule}
 import mill.constants.CodeGenConstants
-import mill.javalib.{TestModule, DepSyntax, Dep}
+import mill.javalib.{Dep, DepSyntax, TestModule}
 import mill.javalib.api.CompilationResult
 import mill.javalib.api.JvmWorkerUtil
+import mill.script.asm.AsmWorker
 import mill.util.{Jvm, Version}
+
+import java.util.ServiceLoader
 
 class ScalaModule(scriptConfig: ScriptModule.Config) extends ScalaModule.Raw(scriptConfig) {
   override lazy val millDiscover = Discover[this.type]
@@ -70,27 +74,24 @@ class ScalaModule(scriptConfig: ScriptModule.Config) extends ScalaModule.Raw(scr
     compileTask()
   }
 
+  private def asmWorker: Task.Worker[AsmWorker] = Task.Worker {
+    ServiceLoader.load(classOf[AsmWorker], asmWorkerClassloader())
+      .findFirst().get()
+  }
+
   override def compile: T[CompilationResult] = Task {
     val result = compile0()
 
     val classesDir = Task.dest / "classes"
     os.copy(result.classes.path, classesDir, createFolders = true)
 
-    asmWorkerClassloader()
-      .loadClass("mill.script.asm.AsmWorkerImpl")
-      .getMethod("generateSyntheticClasses", classOf[java.nio.file.Path], classOf[Array[String]])
-      .invoke(null, classesDir.toNIO, syntheticMainargsMainClasses().toArray)
+    asmWorker().generateSyntheticClasses(classesDir.toNIO, syntheticMainargsMainClasses().toArray)
 
     CompilationResult(result.analysisFile, PathRef(classesDir))
   }
 
   private def syntheticMainargsMainClasses = Task {
-    asmWorkerClassloader()
-      .loadClass("mill.script.asm.AsmWorkerImpl")
-      .getMethod("findMainArgsMethods", classOf[java.nio.file.Path])
-      .invoke(null, compile0().classes.path.toNIO)
-      .asInstanceOf[Array[String]]
-      .toSeq
+    asmWorker().findMainArgsMethods(compile0().classes.path.toNIO).toSeq
   }
 
   override def allLocalMainClasses = Task {
